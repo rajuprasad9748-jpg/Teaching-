@@ -667,16 +667,23 @@ function ensureMathDelimitersForBoard(line){
 
 function buildStructuredSteps(rawAnswer){
   const normalizedRaw=String(rawAnswer||'')
-    .replace(/\$\$\s*?
-([\s\S]*?)?
-\s*\$\$/g,(_,inner)=>'$$'+inner.replace(/?
+    .replace(/\$\$\s*
+?
+([\s\S]*?)
+?
+\s*\$\$/g,(_,inner)=>'$$'+inner.replace(/
+?
 /g,' ').trim()+'$$')
-    .replace(/\\[\s*?
-([\s\S]*?)?
-\s*\\]/g,(_,inner)=>'\['+inner.replace(/?
+    .replace(/\\[\s*
+?
+([\s\S]*?)
+?
+\s*\\]/g,(_,inner)=>'\['+inner.replace(/
+?
 /g,' ').trim()+'\]');
   const rawLines=normalizedRaw
-    .split(/?
+    .split(/
+?
 /)
     .map(l=>l.trim())
     .filter(l=>l && !/^---+$/.test(l) && l!=='\[' && l!=='\]' && l!=='$$')
