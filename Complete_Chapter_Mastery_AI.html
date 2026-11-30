@@ -282,7 +282,8 @@ function formatMathAndMarkdown(raw){
     .replace(/(?<!\)\$([^$
 ]+?)(?<!\)\$/g,stash);
   txt=txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const lines=txt.split(/?
+  const lines=txt.split(/
+?
 /);
   let html='',inUl=false,inOl=false;
   const closeLists=()=>{if(inUl){html+='</ul>';inUl=false;}if(inOl){html+='</ol>';inOl=false;}};
@@ -565,7 +566,8 @@ function generateDefaultReason(text, cat){
 
 function buildStructuredSteps(rawAnswer){
   const rawLines=String(rawAnswer)
-    .split(/?
+    .split(/
+?
 /)
     .map(l=>l.trim())
     .filter(l=>l && !/^---+$/.test(l) && l!=='\[' && l!=='\]' && !/^(?:\*\*)?answer(?:\*\*)?\s*[:\-–]?$/i.test(l));
