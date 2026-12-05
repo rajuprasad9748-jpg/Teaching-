@@ -1,0 +1,233 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raju Coaching — Admin Reset Helper</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+
+  <!-- Main Container -->
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+    
+    <!-- Header -->
+    <div class="flex items-center gap-3 mb-2">
+      <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-xl">
+        🎓
+      </div>
+      <div>
+        <h1 class="text-xl font-extrabold text-white tracking-tight">RAJU COACHING</h1>
+        <p class="text-xs text-slate-400 font-medium">1-Click Admin Reset Helper</p>
+      </div>
+    </div>
+
+    <p class="text-sm text-slate-400 mt-3 mb-6">
+      Render Environment ka <code class="text-blue-400 bg-slate-800 px-1.5 py-0.5 rounded">SETUP_KEY</code> daal kar purana admin account delete karein, taaki aap naya password set kar sakein.
+    </p>
+
+    <!-- Form -->
+    <form id="resetForm" class="space-y-4">
+      <!-- Render App URL -->
+      <div>
+        <label for="appUrl" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+          Render App URL
+        </label>
+        <input
+          id="appUrl"
+          type="url"
+          required
+          value="https://teaching-8-ohrs.onrender.com"
+          placeholder="https://your-app.onrender.com"
+          class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+        />
+      </div>
+
+      <!-- SETUP_KEY with Show/Hide Toggle -->
+      <div>
+        <label for="setupKey" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+          Render SETUP_KEY
+        </label>
+        <div class="relative">
+          <input
+            id="setupKey"
+            type="password"
+            required
+            placeholder="Render Environment wala SETUP_KEY likhein"
+            class="w-full pl-3.5 pr-16 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+          />
+          <button
+            type="button"
+            id="toggleKeyBtn"
+            class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition"
+          >
+            Show
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        id="resetBtn"
+        class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2"
+      >
+        <span id="btnText">Reset Admin Account</span>
+      </button>
+    </form>
+
+    <!-- Status / Response Box -->
+    <div id="statusBox" class="hidden mt-5 p-4 rounded-xl border text-sm">
+      <div id="statusTitle" class="font-bold mb-1"></div>
+      <div id="statusMessage" class="text-xs leading-relaxed break-words"></div>
+      <pre id="statusJson" class="hidden mt-2 p-2.5 bg-slate-950/80 border border-slate-800 rounded-lg text-xs text-slate-300 overflow-x-auto"></pre>
+    </div>
+
+    <!-- Hinglish Instructions -->
+    <div class="mt-6 pt-5 border-t border-slate-800">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">
+        Reset Ke Baad Kya Karein?
+      </h2>
+      <ol class="text-xs text-slate-400 space-y-2 list-decimal list-inside">
+        <li>
+          Apni main app (<span class="text-slate-200 font-medium">teaching-8-ohrs.onrender.com</span>) ko browser mein <strong class="text-slate-200">refresh</strong> karein.
+        </li>
+        <li>
+          <strong class="text-slate-200">First-time Admin Setup</strong> par tap karein.
+        </li>
+        <li>
+          Username, Full Name aur apna naya <strong class="text-slate-200">12+ character password</strong> (bina extra space ke) daal kar <strong class="text-slate-200">Create Admin</strong> dabayein.
+        </li>
+        <li>
+          Ab <strong class="text-slate-200">Admin / Manager / Staff Login</strong> par jaakar usi naye password se <strong class="text-slate-200">Sign in</strong> karein.
+        </li>
+        <li>
+          Login safal hone ke baad security ke liye <code class="text-amber-400 bg-slate-800 px-1 rounded">server.js</code> se <code class="text-amber-400 bg-slate-800 px-1 rounded">/api/temp-reset-admin</code> route hata dein.
+        </li>
+      </ol>
+    </div>
+
+  </div>
+
+  <script>
+    const appUrlInput = document.getElementById('appUrl');
+    const setupKeyInput = document.getElementById('setupKey');
+    const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+    const resetForm = document.getElementById('resetForm');
+    const resetBtn = document.getElementById('resetBtn');
+    const btnText = document.getElementById('btnText');
+    const statusBox = document.getElementById('statusBox');
+    const statusTitle = document.getElementById('statusTitle');
+    const statusMessage = document.getElementById('statusMessage');
+    const statusJson = document.getElementById('statusJson');
+
+    // Toggle SETUP_KEY visibility
+    toggleKeyBtn.addEventListener('click', () => {
+      const isPassword = setupKeyInput.type === 'password';
+      setupKeyInput.type = isPassword ? 'text' : 'password';
+      toggleKeyBtn.textContent = isPassword ? 'Hide' : 'Show';
+    });
+
+    function showStatus(type, title, message, jsonObj = null) {
+      statusBox.classList.remove(
+        'hidden',
+        'bg-blue-950/50', 'border-blue-800', 'text-blue-200',
+        'bg-emerald-950/50', 'border-emerald-800', 'text-emerald-200',
+        'bg-rose-950/50', 'border-rose-800', 'text-rose-200'
+      );
+
+      if (type === 'loading') {
+        statusBox.classList.add('bg-blue-950/50', 'border-blue-800', 'text-blue-200');
+      } else if (type === 'success') {
+        statusBox.classList.add('bg-emerald-950/50', 'border-emerald-800', 'text-emerald-200');
+      } else {
+        statusBox.classList.add('bg-rose-950/50', 'border-rose-800', 'text-rose-200');
+      }
+
+      statusTitle.textContent = title;
+      statusMessage.textContent = message;
+
+      if (jsonObj) {
+        statusJson.textContent = JSON.stringify(jsonObj, null, 2);
+        statusJson.classList.remove('hidden');
+      } else {
+        statusJson.classList.add('hidden');
+      }
+    }
+
+    resetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const rawUrl = appUrlInput.value.trim().replace(/\/+$/, '');
+      const setupKey = setupKeyInput.value.trim();
+
+      if (!rawUrl || !setupKey) {
+        showStatus('error', 'Missing Details', 'Render App URL aur SETUP_KEY dono bharna zaroori hai.');
+        return;
+      }
+
+      const endpoint = `${rawUrl}/api/temp-reset-admin`;
+
+      resetBtn.disabled = true;
+      btnText.textContent = 'Resetting Admin...';
+      showStatus('loading', 'Request Bheji Ja Rahi Hai...', `Connecting to ${endpoint}`);
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-setup-key': setupKey
+          },
+          body: JSON.stringify({ setupKey })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.error || `Server returned status ${response.status}`);
+        }
+
+        const count = data.deletedCount ?? 0;
+        const admins = Array.isArray(data.deletedAdmins)
+          ? data.deletedAdmins.map(a => a.username).join(', ')
+          : '';
+
+        showStatus(
+          'success',
+          'Admin Reset Safal Raha!',
+          `Deleted Count: ${count}${admins ? ` (${admins})` : ''}. Ab aap main app par jaakar naya Admin bana sakte hain.`,
+          data
+        );
+      } catch (err) {
+        const isNetworkOrCors =
+          err instanceof TypeError ||
+          /failed to fetch|networkerror|cors/i.test(err.message || '');
+
+        const extraNote = isNetworkOrCors
+          ? ' (Note: Agar CORS ya Network error aa raha hai, to check karein ki Render server live/awake hai, ya is HTML file ko kisi local/hosted origin se kholein.)'
+          : '';
+
+        showStatus(
+          'error',
+          'Reset Fail Ho Gaya',
+          `${err.message || 'Unknown error'}${extraNote}`
+        );
+      } finally {
+        resetBtn.disabled = false;
+        btnText.textContent = 'Reset Admin Account';
+      }
+    });
+  </script>
+</body>
+</html>
+```
