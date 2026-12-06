@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crop Photo Fix Demo</title>
+  <link rel="stylesheet" href="./crop-modal.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+    }
+    .demo-box {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .demo-btn {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #2f81f7;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preview-img {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-box">
+    <h2>Crop Modal Move & Resize Demo</h2>
+    <input type="file" accept="image/*" id="photoInput" />
+    <button type="button" class="demo-btn" id="openSampleBtn">Test Sample Crop Modal</button>
+    <img id="croppedPreview" class="preview-img" alt="Cropped result" />
+  </div>
+
+  <script type="module">
+    import { ImageCropController } from "./crop-modal.js";
+
+    const cropper = new ImageCropController({
+      onConfirm: ({ dataUrl, fileName }) => {
+        const preview = document.getElementById("croppedPreview");
+        preview.src = dataUrl;
+        preview.style.display = "block";
+        console.log("Cropped:", fileName);
+      }
+    }).mount();
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => cropper.open({ src: reader.result, fileName: file.name });
+      reader.readAsDataURL(file);
+    });
+
+    // Quick SVG sample so you can test move/resize immediately on mobile
+    document.getElementById("openSampleBtn").addEventListener("click", () => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800">
+        <rect width="600" height="800" fill="#f8fafc"/>
+        <rect x="40" y="40" width="520" height="720" rx="16" fill="#e2e8f0" stroke="#94a3b8" stroke-width="4"/>
+        <text x="80" y="120" font-size="34" font-family="sans-serif" fill="#0f172a">Sample Page — Drag Box to Move</text>
+        <text x="80" y="180" font-size="24" font-family="sans-serif" fill="#334155">Corner / Edge Handles se Resize karein</text>
+      </svg>`;
+      const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      cropper.open({ src: url, fileName: "sample-page.jpg" });
+    });
+  </script>
+</body>
+</html>
