@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crop Move Test v2</title>
+  <link rel="stylesheet" href="./crop-modal.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+    }
+    .box {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    button {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #2575fc;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    img.result {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>Crop Move & Resize Test (v2)</h3>
+    <input type="file" accept="image/*" id="filePick" />
+    <button type="button" id="openBtn">Open Crop Box Now</button>
+    <img id="resultImg" class="result" alt="Cropped result" />
+  </div>
+
+  <script type="module">
+    import { ImageCropController } from "./crop-modal.js";
+
+    const cropper = new ImageCropController({
+      onConfirm: ({ dataUrl }) => {
+        const img = document.getElementById("resultImg");
+        img.src = dataUrl;
+        img.style.display = "block";
+      }
+    }).mount();
+
+    document.getElementById("filePick").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => cropper.open({ src: r.result, fileName: f.name });
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById("openBtn").addEventListener("click", () => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="780">
+        <rect width="540" height="780" fill="#f8fafc"/>
+        <rect x="30" y="30" width="480" height="720" rx="14" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/>
+        <text x="60" y="95" font-size="28" font-family="sans-serif" fill="#0f172a">Drag Inside Box to Move</text>
+        <text x="60" y="140" font-size="22" font-family="sans-serif" fill="#334155">Drag Corners / Edges to Resize</text>
+      </svg>`;
+      cropper.open({
+        src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg),
+        fileName: "1000135504.jpg"
+      });
+    });
+  </script>
+</body>
+</html>
