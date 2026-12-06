@@ -1,0 +1,13 @@
+{
+  "name": "edunexus-teaching-app",
+  "version": "1.1.0",
+  "description": "Multi-role Teaching & Coaching Platform with Auto/Manual Language OCR, Same-Language AI Steps, Folder Save, and Per-Card Indian Language Converter + Reset",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
