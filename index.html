@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduNexus — Chapter Mastery & OCR Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-badge">EN</span>
+      <div>
+        <h1>EduNexus</h1>
+        <p class="subtitle">Chapter Mastery & Controlled OCR Workspace</p>
+      </div>
+    </div>
+    <div id="status-pill" class="status-pill">Idle</div>
+  </header>
+
+  <main class="app-main">
+    <section class="card upload-card">
+      <div class="section-head">
+        <div>
+          <h2>1. Attachments & Upload</h2>
+          <p class="muted">Select photos, capture via camera, or upload files. OCR will not run automatically.</p>
+        </div>
+
+        <div class="upload-menu-wrapper">
+          <button id="plus-upload-btn" type="button" class="btn btn-primary" aria-haspopup="true" aria-expanded="false">
+            + Add
+          </button>
+          <div id="upload-menu" class="upload-menu hidden" role="menu">
+            <button type="button" class="menu-item" data-source="photos">🖼️ Photos</button>
+            <button type="button" class="menu-item" data-source="camera">📷 Camera</button>
+            <button type="button" class="menu-item" data-source="files">📁 Files</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden inputs for Photos, Camera, and Files -->
+      <input id="input-photos" type="file" accept="image/*" multiple class="sr-only" />
+      <input id="input-camera" type="file" accept="image/*" capture="environment" class="sr-only" />
+      <input id="input-files" type="file" accept="image/*,.pdf,.txt,.md" multiple class="sr-only" />
+
+      <div id="attachments-list" class="attachments-list">
+        <div class="empty-state">No attachments yet. Click <strong>+ Add</strong> to choose Photos, Camera, or Files.</div>
+      </div>
+
+      <div class="action-bar">
+        <button id="read-ocr-btn" type="button" class="btn btn-accent" disabled>
+          Read OCR
+        </button>
+        <button id="clear-all-btn" type="button" class="btn btn-ghost">
+          Clear All
+        </button>
+      </div>
+    </section>
+
+    <section class="card ocr-card">
+      <div class="section-head">
+        <div>
+          <h2>2. Extracted OCR Text</h2>
+          <p class="muted">Populated only after clicking <strong>Read OCR</strong> on selected/ready attachments.</p>
+        </div>
+        <button id="copy-ocr-btn" type="button" class="btn btn-secondary">Copy Text</button>
+      </div>
+      <textarea
+        id="ocr-output"
+        class="ocr-textarea"
+        rows="10"
+        placeholder="Extracted text will appear here after you click Read OCR..."
+      ></textarea>
+    </section>
+  </main>
+
+  <!-- Image Crop Modal -->
+  <div id="crop-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="crop-modal-title">
+    <div class="modal-backdrop" id="crop-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="crop-modal-title">Crop Image Area (✂)</h3>
+        <button id="close-crop-btn" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="crop-workspace">
+        <div id="crop-stage" class="crop-stage">
+          <img id="crop-source-img" alt="Crop target" draggable="false" />
+          <div id="crop-box" class="crop-box">
+            <div class="crop-handle" data-handle="nw"></div>
+            <div class="crop-handle" data-handle="ne"></div>
+            <div class="crop-handle" data-handle="sw"></div>
+            <div class="crop-handle" data-handle="se"></div>
+          </div>
+        </div>
+        <p class="muted crop-tip">Drag inside the box to move or drag corner handles to resize the crop region.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancel-crop-btn" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="apply-crop-btn" type="button" class="btn btn-primary">Apply Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="chapter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
