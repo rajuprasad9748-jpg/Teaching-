@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduNexus — Language-Synced OCR & Step Teaching</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="btn btn-ghost" id="backBtn">&larr; Back</button>
+    <div class="brand-badge">EduNexus</div>
+    <h1 class="page-title">Create C...</h1>
+    <button type="button" class="btn btn-ghost" id="menuBtn">&#9776; Menu</button>
+    <button type="button" class="btn btn-ghost" id="logoutBtn">Logout</button>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <label for="sourceType" class="field-label">Source Type</label>
+      <select id="sourceType" class="field-control">
+        <option value="image" selected>Image</option>
+        <option value="document">PDF / TXT Document</option>
+      </select>
+
+      <label for="answerType" class="field-label">Answer Type (Cache-Enabled)</label>
+      <select id="answerType" class="field-control">
+        <option value="step_teaching" selected>Step-by-Step Teaching</option>
+        <option value="summary">Concept Summary</option>
+        <option value="practice">Practice Questions</option>
+      </select>
+
+      <div class="lang-sync-bar" id="langSyncBar">
+        <div class="lang-sync-left">
+          <span class="lang-dot" id="langStatusDot"></span>
+          <div>
+            <div class="lang-sync-title">
+              Detected / Target Language: <strong id="detectedLangLabel">Auto (From Uploaded Content)</strong>
+            </div>
+            <div class="lang-sync-sub" id="langSyncHint">
+              Upload ke baad jis language mein OCR / File Read hoga, wahi language "Selected step teach karein" mein lock ho jayegi.
+            </div>
+          </div>
+        </div>
+        <select id="manualLangOverride" class="lang-select" aria-label="Target Teaching Language">
+          <option value="auto" selected>Auto-Sync (OCR Language)</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="en">English</option>
+          <option value="bn">Bengali (বাংলা)</option>
+          <option value="mr">Marathi (मराठी)</option>
+          <option value="gu">Gujarati (ગુજરાતી)</option>
+          <option value="ta">Tamil (தமிழ்)</option>
+          <option value="te">Telugu (తెలుగు)</option>
+          <option value="kn">Kannada (ಕನ್ನಡ)</option>
+          <option value="ur">Urdu (اردو)</option>
+        </select>
+      </div>
+
+      <label class="field-label">Upload File (Photos Unlimited + Crop / 1 PDF / 1 TXT)</label>
+      <div class="upload-row">
+        <button type="button" class="btn-plus" id="addCropBtn" title="Add / Crop Photo">+</button>
+        <label class="file-picker-box" for="fileInput">
+          <span class="file-btn-fake">Choose File</span>
+          <span class="file-name-placeholder" id="filePickerLabel">No file chosen</span>
+        </label>
+        <input type="file" id="fileInput" accept="image/*,.pdf,.txt,text/plain" multiple hidden />
+      </div>
+
+      <ul class="file-list" id="fileList"></ul>
+
+      <div class="status-banner" id="statusBanner">
+        OCR / File Reader ready. + button se photo crop karke ya PDF/TXT select karein.
+      </div>
+
+      <label for="chapterContent" class="field-label">Chapter Content / Notes / Question Text</label>
+      <textarea
+        id="chapterContent"
+        class="field-control textarea-box"
+        rows="6"
+        placeholder="Paste chapter text, question, or notes here (ya upar file upload karein)..."
+      ></textarea>
+
+      <label for="folderName" class="field-label">Folder Name</label>
+      <input type="text" id="folderName" class="field-control" value="gu Folder" />
+    </section>
+
+    <section class="card teaching-output-card" id="teachingOutputSection" hidden>
+      <div class="output-header">
+        <div>
+          <span class="badge-lang" id="outputLangBadge">Language: Auto</span>
+          <h2 id="outputTitle">Step-by-Step Teaching Result</h2>
+        </div>
+        <button type="button" class="btn btn-secondary" id="copyResultBtn">Copy</button>
+      </div>
+      <div id="teachingResultBody" class="teaching-result-body"></div>
+    </section>
+  </main>
+
+  <footer class="action-bar">
+    <button type="button" class="btn btn-ocr" id="fileReadOcrBtn">File Read / OCR</button>
+    <button type="button" class="btn btn-teach" id="teachSelectedBtn">Selected step teach karein</button>
+  </footer>
+
+  <!-- Crop Modal for Mobile / Desktop -->
+  <div class="modal-backdrop" id="cropModal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Crop Uploaded Image</h3>
+        <button type="button" class="btn-close" id="closeCropModal">&times;</button>
+      </div>
+      <div class="crop-stage-wrap">
+        <canvas id="cropCanvas"></canvas>
+      </div>
+      <div class="crop-controls">
+        <label for="cropZoom">Crop Scale / Region</label>
+        <input type="range" id="cropZoom" min="50" max="100" value="85" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelCropBtn">Cancel</button>
+        <button type="button" class="btn btn-teach" id="applyCropBtn">Save Cropped Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
