@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduNexus — Create Chapter Details (Read OCR)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1020;
+      color: #f1f5f9;
+    }
+    .panel {
+      max-width: 540px;
+      margin: 0 auto;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-add { background: #2563eb; }
+    .btn-batch { background: #1d4ed8; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.12); }
+    .btn-ocr { background: #16a34a; }
+    .btn-icon { background: rgba(255, 255, 255, 0.09); padding: 8px 10px; }
+
+    .batch-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .file-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .file-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .file-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file-status {
+      font-size: 11px;
+      margin-top: 3px;
+      color: #cbd5e1;
+    }
+    .file-status.done { color: #4ade80; }
+    .file-status.error { color: #f87171; }
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .status-box {
+      margin: 12px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 13px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #090d16;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="header-row">
+      <h2 class="title">Create Chapter Details</h2>
+      <label class="btn btn-add">
+        + Add File
+        <input id="fileInput" type="file" accept="image/*,.pdf" multiple hidden />
+      </label>
+    </div>
+
+    <div class="batch-bar">
+      <button id="readPendingBtn" type="button" class="btn btn-batch" disabled>Read OCR (0)</button>
+      <button id="reocrAllBtn" type="button" class="btn btn-secondary" disabled>Re-OCR All</button>
+    </div>
+
+    <div id="fileList" class="file-list"></div>
+    <div id="statusBox" class="status-box">File add karein — jab tak "Read OCR" nahi dabayenge, OCR nahi chalega.</div>
+
+    <label for="chapterContent">Chapter Content / Extracted OCR Text / Notes</label>
+    <textarea id="chapterContent" placeholder="Read OCR dabane ke baad yahan text aayega..."></textarea>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const fileListEl = document.getElementById('fileList');
+    const readPendingBtn = document.getElementById('readPendingBtn');
+    const reocrAllBtn = document.getElementById('reocrAllBtn');
+    const statusBox = document.getElementById('statusBox');
+    const chapterContent = document.getElementById('chapterContent');
+
+    const state = {
+      items: [],
+      running: false
+    };
+
+    // Apna real OCR function yahan lagayein (Tesseract / Gemini / Backend API)
+    // Return extracted string text.
+    async function runActualOcr(item, onProgress) {
+      for (let p = 20; p <= 100; p += 20) {
+        await new Promise((res) => setTimeout(res, 180));
+        onProgress(p);
+      }
+      return `Extracted text from ${item.file.name} (${Math.max(1, Math.round(item.file.size / 1024))} KB)`;
+    }
+
+    function appendOrReplaceText(fileName, text) {
+      if (!text) return;
+      const marker = `--- [${fileName}] ---`;
+      const block = `${marker}
+${text}
+
+`;
+      const current = chapterContent.value || '';
+
+      if (current.includes(marker)) {
+        const start = current.indexOf(marker);
+        const next = current.indexOf('
+--- [', start + marker.length);
+        const before = current.slice(0, start);
+        const after = next !== -1 ? current.slice(next + 1) : '';
+        chapterContent.value = `${before}${block}${after}`.trimStart();
+      } else {
+        const sep = current && !current.endsWith('
+') ? '
+' : '';
+        chapterContent.value = `${current}${sep}${block}`;
+      }
+      chapterContent.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function render() {
+      const pendingCount = state.items.filter((i) => i.status !== 'done').length;
+
+      readPendingBtn.disabled = state.running || pendingCount === 0;
+      readPendingBtn.textContent = state.running ? 'OCR Chal Raha Hai...' : `Read OCR (${pendingCount})`;
+      reocrAllBtn.disabled = state.running || state.items.length === 0;
+
+      fileListEl.innerHTML = state.items
+        .map((item) => {
+          const isReading = item.status === 'reading';
+          const btnText =
+            item.status === 'done'
+              ? 'Re-OCR'
+              : item.status === 'error'
+              ? 'Retry OCR'
+              : isReading
+              ? `${item.progress}%`
+              : 'Read OCR';
+
+          const statusText =
+            item.status === 'done'
+              ? 'OCR Done'
+              : item.status === 'reading'
+              ? `Reading... ${item.progress}%`
+              : item.status === 'error'
+              ? `Error: ${item.error}`
+              : 'Ready — Tap Read OCR';
+
+          return `
+            <div class="file-card" data-id="${item.id}">
+              <div class="file-info">
+                <div class="file-name">${item.file.name}</div>
+                <div class="file-status ${item.status}">${statusText}</div>
+              </div>
+              <div class="file-actions">
+                <button
+                  type="button"
+                  class="btn btn-ocr"
+                  data-action="read-one"
+                  data-id="${item.id}"
+                  ${isReading || state.running ? 'disabled' : ''}
+                >${btnText}</button>
+                <button
+                  type="button"
+                  class="btn btn-icon"
+                  data-action="remove"
+                  data-id="${item.id}"
+                  title="Remove"
+                  ${isReading || state.running ? 'disabled' : ''}
+                >✕</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const active = state.items.find((i) => i.status === 'reading');
+      if (active) {
+        statusBox.textContent = `[${active.file.name}] OCR chal raha hai: ${active.progress}%`;
+      } else if (state.items.length > 0 && pendingCount === 0) {
+        statusBox.textContent = `Sabhi ${state.items.length} file ka OCR complete ho gaya.`;
+      } else if (pendingCount > 0) {
+        statusBox.textContent = `${pendingCount} file ready hai — OCR ke liye "Read OCR" button dabayein.`;
+      } else {
+        statusBox.textContent = 'File add karein — jab tak "Read OCR" nahi dabayenge, OCR nahi chalega.';
+      }
+    }
+
+    async function readSingleFile(id) {
+      const item = state.items.find((i) => i.id === id);
+      if (!item) return;
+
+      item.status = 'reading';
+      item.progress = 5;
+      item.error = '';
+      render();
+
+      try {
+        const text = await runActualOcr(item, (pct) => {
+          item.progress = Math.max(5, Math.min(100, Math.round(pct || 0)));
+          render();
+        });
+        item.text = (text || '').trim();
+        item.status = 'done';
+        item.progress = 100;
+        render();
+        appendOrReplaceText(item.file.name, item.text);
+      } catch (err) {
+        item.status = 'error';
+        item.progress = 0;
+        item.error = err && err.message ? err.message : 'OCR failed';
+        render();
+      }
+    }
+
+    async function readBatch(forceAll) {
+      if (state.running) return;
+      state.running = true;
+      render();
+
+      try {
+        for (const item of state.items) {
+          if (forceAll || item.status !== 'done') {
+            await readSingleFile(item.id);
+          }
+        }
+      } finally {
+        state.running = false;
+        render();
+      }
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        state.items.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          file,
+          status: 'idle',
+          progress: 0,
+          text: '',
+          error: ''
+        });
+      }
+      e.target.value = '';
+      render();
+    });
+
+    readPendingBtn.addEventListener('click', () => readBatch(false));
+    reocrAllBtn.addEventListener('click', () => readBatch(true));
+
+    fileListEl.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+
+      if (action === 'read-one' && id) {
+        await readSingleFile(id);
+      } else if (action === 'remove' && id) {
+        state.items = state.items.filter((i) => i.id !== id);
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
