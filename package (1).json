@@ -1,0 +1,14 @@
+{
+  "name": "edunexus-teaching-app",
+  "version": "1.2.0",
+  "description": "EduNexus Teaching App with Zero Content Modification OCR (Phase 1: Immutable Raw OCR vs Human Verified Text, Verification Panel, and Dual-Format Teaching)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  }
+}
