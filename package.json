@@ -1,0 +1,14 @@
+{
+  "name": "edunexus-teaching-app",
+  "version": "1.2.0",
+  "description": "Multi-role Teaching & Coaching Platform with Nested Navigation, Dynamic Geo-Filters, Access Delegation, Dual-Format Master Boxes, and Chapter Mastery Studio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  }
+}
